@@ -1,0 +1,104 @@
+# ============================================================
+# AFASkin-ML - .gitignore
+# Prinsip: yang masuk repo = kode, konfigurasi, dan artefak kecil
+# yang sulit dibuat ulang. Dataset mentah, model hasil training, dan
+# data turunan tidak di-commit (dibuat ulang lewat notebook/skrip;
+# sumbernya dicatat di README).
+# ============================================================
+
+# ---------- Dataset mentah ----------
+Dataset/*.zip
+Dataset/*.tar.gz
+Dataset/*.7z
+
+# Sephora: CSV ulasan sangat besar (satu file 282 MB, di atas batas
+# 100 MB per file GitHub sehingga push akan ditolak). product_info.csv
+# (8 MB) tetap di-commit karena dipakai app/backend/prepare_models.py.
+Dataset/sephora_reviews/*.csv
+!Dataset/sephora_reviews/product_info.csv
+
+# Dataset tambahan hasil unduh/scrape: isinya gambar mentah (~1 GB,
+# puluhan ribu file). Cukup skrip unduhnya yang masuk repo.
+Dataset/tambahan/*/
+!Dataset/tambahan/sociolla_local/
+Dataset/tambahan/sociolla_local/cache/
+Dataset/tambahan/sociolla_local/reviews.csv
+Dataset/tambahan/sociolla_local/scrape_log*.txt
+
+# ---------- Data turunan (hasil notebook / skrip) ----------
+data/raw/*
+data/processed/*
+!data/**/.gitkeep
+data/models/*
+
+# ---------- Model & output training ----------
+models/*
+!models/.gitkeep
+outputs/
+app/backend/models/
+app/backend/data/
+
+# ---------- App Flutter ----------
+# app/flutter/afaskin dikembangkan sebagai repo terpisah
+# (github.com/izerhaf7/afaskin, branch feature/ml-implementation) sesuai
+# README. Kalau tidak di-ignore, git mencatatnya sebagai sub-repo tanpa
+# isi (folder abu-abu di GitHub) karena di dalamnya ada .git sendiri.
+# Artefak build-nya (build/ 3,8 GB, .dart_tool/ 530 MB) otomatis
+# diabaikan oleh .gitignore milik repo app itu sendiri.
+app/flutter/
+
+# Kalau suatu saat app digabung ke repo ini: hapus baris di atas, lalu
+# pakai blok artefak Flutter berikut (komentar dulu dengan menghapus "# ").
+# app/flutter/afaskin/build/
+# app/flutter/afaskin/.dart_tool/
+# app/flutter/afaskin/.flutter-plugins-dependencies
+# app/flutter/afaskin/android/local.properties
+# app/flutter/afaskin/android/key.properties
+# app/flutter/afaskin/ios/Pods/
+# app/flutter/afaskin/ios/Flutter/ephemeral/
+
+# Kredensial signing Android tidak boleh masuk repo dari mana pun.
+*.jks
+*.keystore
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+ENV/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+
+# ---------- Node ----------
+node_modules/
+
+# ---------- Rahasia / lingkungan ----------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ---------- Berkas besar lain ----------
+*.apk
+*.aab
+*.h5
+*.pt
+*.pth
+*.onnx
+*.log
+
+# ---------- OS & editor ----------
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
