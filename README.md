@@ -23,8 +23,8 @@ Foto wajah → quality gate (blur/gelap) → MediaPipe Face Mesh (ROI dahi, pipi
 | `reports/figures/` | Grafik EDA & evaluasi untuk PPT. |
 | `models/` | Model hasil training (`.keras`, `.tflite`). |
 | `recommender/` | Matriks bahan aktif, tabel sinonim, dan katalog produk. |
-| `app/backend/` | API FastAPI yang menjalankan model + fusion + rekomendasi (lihat `app/backend/README.md`). |
-| `app/flutter/afaskin/` | Aplikasi mobile Flutter (repo terpisah, branch `feature/ml-implementation`). |
+| `docs/` | Dokumen minimum requirement, laporan kelompok, dan catatan evaluasi. |
+| `app/flutter/afaskin/` | Aplikasi mobile Flutter (repo terpisah, branch `feature/ml-implementation`). Seluruh inferensi berjalan di perangkat memakai `assets/ml/`, tanpa server. |
 
 ## Urutan notebook
 

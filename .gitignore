@@ -35,8 +35,6 @@ data/models/*
 models/*
 !models/.gitkeep
 outputs/
-app/backend/models/
-app/backend/data/
 
 # ---------- App Flutter ----------
 # app/flutter/afaskin dikembangkan sebagai repo terpisah

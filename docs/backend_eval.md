@@ -1,3 +1,14 @@
+# Catatan backend FastAPI (sudah tidak dipakai)
+
+> **Status: arsip.** Folder `app/backend/` sudah dihapus dari repo ini. Aplikasi Flutter
+> sekarang menjalankan seluruh inferensi di perangkat (`flutter_litert` untuk CNN,
+> MediaPipe/ML Kit untuk face mesh), jadi tidak ada lagi server yang dipanggil lewat HTTP.
+> Model untuk aplikasi dihasilkan `src/export_tflite.py` menjadi `app/flutter/afaskin/assets/ml/`.
+>
+> Dokumen di bawah dipertahankan karena memuat hasil pengujian yang dipakai di laporan,
+> terutama pada bagian Implementasi Aplikasi dan Keterbatasan. Perintah menjalankan server
+> dan `--dart-define=API_BASE_URL` di bagian akhir sudah tidak berlaku.
+
 # Backend AFASkin (FastAPI)
 
 Server inferensi untuk aplikasi Flutter di `app/flutter/afaskin`. Kontraknya sama dengan

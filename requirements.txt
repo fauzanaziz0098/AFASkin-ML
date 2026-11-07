@@ -1,0 +1,21 @@
+# Environment lokal untuk notebook 01 (EDA), 02 (preprocessing), dan skrip di src/.
+#
+# Install:  pip install -r requirements.txt
+#
+# Notebook 03-05 adalah training (GPU) dan dijalankan di Google Colab, jadi
+# dependensinya sudah tersedia di sana: keras, tensorflow, mediapipe, imagehash.
+# TensorFlow belum mendukung Python 3.13+; kalau perlu training lokal pakai Python 3.11/3.12
+# dan tambahkan sendiri:  pip install tensorflow==2.17 keras mediapipe imagehash
+
+pandas>=2.0
+numpy>=1.26
+matplotlib>=3.8
+seaborn>=0.13
+scikit-learn>=1.4
+pillow>=10.0
+pyyaml>=6.0
+scipy>=1.11
+joblib>=1.3
+
+# Untuk menjalankan notebook:
+jupyterlab>=4.0
