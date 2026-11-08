@@ -87,12 +87,26 @@ def list_products(flt, delay):
         skip += 100
 
 
+def cover_image(p):
+    """URL gambar utama produk dari kombinasi default (is_cover), atau yang pertama ada.
+
+    API Sociolla menyimpan gambar di tiap kombinasi varian, bukan di level produk,
+    jadi tanpa ini foto produk ikut terbuang seperti pada ekspor sebelumnya.
+    """
+    combos = p.get("combinations") or [p.get("default_combination") or {}]
+    urls = [im.get("url") for c in combos for im in (c.get("images") or []) if im.get("url")]
+    covers = [im.get("url") for c in combos for im in (c.get("images") or [])
+              if im.get("url") and im.get("is_cover")]
+    return (covers or urls or [""])[0]
+
+
 def product_row(p):
     b, rs = p.get("brand") or {}, p.get("review_stats") or {}
     stars = rs.get("average_rating_by_types") or {}
     return {
         "product_id": p["id"], "sociolla_id": p.get("my_sociolla_sql_id"), "name": p.get("name"),
         "brand": b.get("name"), "brand_country": b.get("country"),
+        "image_url": cover_image(p),
         "category": (p.get("default_category") or {}).get("name"),
         "categories": "|".join(c.get("name", "") for c in p.get("categories") or []),
         "price_min": p.get("min_price"), "price_max": p.get("max_price"),
