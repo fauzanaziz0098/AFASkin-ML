@@ -43,7 +43,10 @@ outputs/
 # isi (folder abu-abu di GitHub) karena di dalamnya ada .git sendiri.
 # Artefak build-nya (build/ 3,8 GB, .dart_tool/ 530 MB) otomatis
 # diabaikan oleh .gitignore milik repo app itu sendiri.
-app/flutter/
+#
+# Yang di-ignore seluruh app/, bukan cuma app/flutter/, supaya folder
+# lain di bawah app/ tidak ikut terlacak tanpa disadari.
+app/
 
 # Kalau suatu saat app digabung ke repo ini: hapus baris di atas, lalu
 # pakai blok artefak Flutter berikut (komentar dulu dengan menghapus "# ").
