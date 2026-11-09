@@ -3,8 +3,8 @@ untuk notebook 03b (Google Colab).
 
 Sumber yang dipakai (yang tidak ada dilewati otomatis):
   kaggle     Dataset/archive.zip                                   (Oily-Dry-Skin-Types, folder per kelas)
-  skintype4  Dataset/tambahan/skintype4_skin-types2_v*/            (Roboflow, folder per kelas)
-  skinmoni   Dataset/tambahan/skinmoni_klasifikasi-jenis-kulit-*/  (Roboflow, YOLO: label = kelas box wajah)
+  skintype4  Dataset/skintype4_skin-types2_v*/            (Roboflow, folder per kelas)
+  skinmoni   Dataset/skinmoni_klasifikasi-jenis-kulit-*/  (Roboflow, YOLO: label = kelas box wajah)
 
 Isi zip:
   images/<sumber>/<nama_pendek>.jpg    file gambar asli (tidak di-resize)
@@ -59,7 +59,7 @@ def from_kaggle(rows):
 
 
 def from_folder(rows, source, pattern):
-    dirs = sorted((ROOT / "Dataset" / "tambahan").glob(pattern))
+    dirs = sorted((ROOT / "Dataset").glob(pattern))
     if not dirs:
         return print(f"  - {source}: folder {pattern} tidak ada, dilewati")
     for f in dirs[-1].rglob("*"):
@@ -68,7 +68,7 @@ def from_folder(rows, source, pattern):
 
 
 def from_yolo(rows, source, pattern):
-    dirs = sorted((ROOT / "Dataset" / "tambahan").glob(pattern))
+    dirs = sorted((ROOT / "Dataset").glob(pattern))
     if not dirs:
         return print(f"  - {source}: folder {pattern} tidak ada, dilewati")
     root = dirs[-1]

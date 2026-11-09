@@ -151,24 +151,20 @@ def split_ingredients(text):
 
 def build_catalog(reco_zip, synonyms):
     cat = pd.read_csv(io.BytesIO(read(reco_zip, "/catalog_scored.csv")))
-    local = "price" in cat.columns   # katalog Sociolla (notebook 06 versi lokal): harga Rp & kategori aplikasi
-    if local:
-        df = cat.assign(category=cat.secondary_category, price_idr=cat.price)
-        # Foto produk: API Sociolla menyimpan gambar per varian, hasil scraping ada di
-        # products.csv (kolom image_url). Tanpa join ini kartu produk kehilangan fotonya.
-        prod = ROOT / "data" / "processed" / "reco_local" / "products.csv"
-        if prod.exists():
-            imgs = pd.read_csv(prod, usecols=["product_id", "image_url"])
-            df = df.merge(imgs, on="product_id", how="left")
-        else:
-            df["image_url"] = None
-    else:                            # katalog Sephora lama: harga USD, kategori dari tertiary_category
-        det = pd.read_csv(ROOT / "Dataset" / "sephora_reviews" / "product_info.csv",
-                          usecols=["product_id", "tertiary_category", "ingredients"])
-        df = cat.merge(det, on="product_id", how="left")
-        df["category"] = [app_category(s, t) for s, t in zip(df.secondary_category, df.tertiary_category)]
-        df["price_idr"] = df.price_usd.fillna(0) * USD_TO_IDR
-        df["image_url"] = None      # dataset Sephora tidak menyediakan foto produk
+    if "price" not in cat.columns:
+        raise SystemExit(
+            "catalog_scored.csv bukan katalog Sociolla (tidak ada kolom 'price'). "
+            "Katalog Sephora tidak lagi didukung: dataset dan cabang kodenya sudah dihapus."
+        )
+    df = cat.assign(category=cat.secondary_category, price_idr=cat.price)
+    # Foto produk: API Sociolla menyimpan gambar per varian, hasil scraping ada di
+    # products.csv (kolom image_url). Tanpa join ini kartu produk kehilangan fotonya.
+    prod = ROOT / "data" / "processed" / "reco_local" / "products.csv"
+    if prod.exists():
+        imgs = pd.read_csv(prod, usecols=["product_id", "image_url"])
+        df = df.merge(imgs, on="product_id", how="left")
+    else:
+        df["image_url"] = None
     df = df[df.category.notna()]
     actives = [c[4:] for c in cat.columns if c.startswith("has_")]
     pats = {a: [re.compile(rf"\b{re.escape(s)}\b") for s in syns] for a, syns in synonyms.items()}

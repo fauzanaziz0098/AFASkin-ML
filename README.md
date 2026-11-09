@@ -15,7 +15,7 @@ Foto wajah → quality gate (blur/gelap) → MediaPipe Face Mesh (ROI dahi, pipi
 
 | Folder | Isi |
 |---|---|
-| `Dataset/` | File zip asli hasil unduhan (jangan diubah). `Dataset/tambahan/` berisi script unduh dataset tambahan. |
+| `Dataset/` | Dataset yang dipakai notebook, sejajar satu sama lain, plus skrip unduh di dalamnya. File zip asli jangan diubah. |
 | `data/raw/` | Hasil ekstrak zip (dibuat otomatis oleh notebook 01). |
 | `data/processed/` | Indeks CSV, hasil crop, dan split train/val/test yang sudah bersih. |
 | `notebooks/` | Notebook berurutan (lihat tabel di bawah). |
@@ -57,7 +57,7 @@ conda create -n afaskin python=3.11
 
 **Data untuk Drive (`MyDrive/AFASkin/`):**
 - Notebook 03 → `afaskin_skintype_raw.zip`, dibuat dengan:
-  1. (Opsional, butuh API key Roboflow) `py -3.12 Dataset/tambahan/download_datasets.py --only skintype4 skinmoni`
+  1. (Opsional, butuh API key Roboflow) `py -3.12 Dataset/download_datasets.py --only skintype4 skinmoni`
   2. `C:\Users\fauza\anaconda3\python.exe src/make_skintype_package.py` (di PowerShell perintah `python` tidak dikenali, jadi pakai path Python Anaconda)
 - Notebook 04 → `afaskin_condition.zip` (hasil notebook 02)
 
@@ -75,18 +75,18 @@ dan `afaskin_skintype.zip` tidak dipakai lagi.
 Perkiraan waktu di T4: notebook 03 ±30–60 menit, notebook 04 ±1,5–3 jam.
 
 **Notebook 05 (late fusion)** cukup memakai runtime CPU. Notebook ini membaca probabilitas dari
-`MyDrive/AFASkin/outputs/skintype/` dan `.../condition/` (hasil notebook 03/04), jadi tidak perlu upload apa pun lagi.
+`MyDrive/AFASkin/outputs/skintype_v2/` dan `.../condition_v2/` (hasil notebook 03/04), jadi tidak perlu upload apa pun lagi.
 Hasil tersimpan di `MyDrive/AFASkin/outputs/fusion/`, termasuk `fusion_config.json` dan `afaskin_fusion.py`.
 
-**Notebook 06 (rekomendasi)** cukup memakai runtime CPU. Upload `data/processed/afaskin_reco.zip` (±12 MB) ke
-`MyDrive/AFASkin/`. Zip ini dibuat oleh `python src/make_reco_package.py` dari `Dataset/sephora_reviews/`
+**Notebook 06 (rekomendasi)** cukup memakai runtime CPU. Upload `data/processed/afaskin_reco_local.zip` (±4 MB) ke
+`MyDrive/AFASkin/`. Zip ini dibuat oleh `python src/make_reco_package.py` dari `Dataset/sociolla_local/`
 dan `recommender/ingredient_mapping.csv`. Kalau matriks bahan diubah, jalankan ulang script itu lalu upload ulang zip-nya.
-Hasil tersimpan di `MyDrive/AFASkin/outputs/recommender/`.
+Hasil tersimpan di `MyDrive/AFASkin/outputs/recommender_local/`.
 
 ## Status dataset (cek 5 Nov 2026)
 
 - **Tipe kulit** (`archive.zip`): 3.153 file, tapi hanya ±1.127 foto asli (sisanya salinan augmentasi Roboflow). Wajib dedup dan split ulang.
-- **Kondisi kulit 9 kelas**: Roboflow v1 "All label" di `Dataset/tambahan/acne9_acne-detection-nv9i6_v1/`
+- **Kondisi kulit 9 kelas**: Roboflow v1 "All label" di `Dataset/acne9_acne-detection-nv9i6_v1/`
   (unduh: `py -3.12 download_datasets.py --only acne9 --acne9-version 1`). 9.462 gambar, 2.768 foto asli, 122.150 box.
   Kelas sangat tidak seimbang (Acne 93.018 box vs Cysts 918 box). Split bawaan bocor (1.229 foto asli ada di train dan valid), jadi harus di-split ulang per foto asli.
   v4 dan v5 hanya bagian dari v1, jadi tidak dipakai lagi (`data/raw/acne_v4` dan `acne_v5` boleh dihapus).
@@ -99,6 +99,7 @@ Hasil tersimpan di `MyDrive/AFASkin/outputs/recommender/`.
 - Oily, Dry and Normal Skin Types — Kaggle, shakyadissanayake/oily-dry-and-normal-skin-types-dataset
 - Cosmetics Datasets — Kaggle, kingabzpro/cosmetics-datasets
 - Sephora Products and Skincare Reviews — Kaggle, nadyinky/sephora-products-and-skincare-reviews
-  (diunduh dari mirror Hugging Face `eyachawechi/my-sephora-data`; **cek lisensi di halaman Kaggle aslinya**) → `Dataset/sephora_reviews/`
+  (**tidak lagi dipakai**: katalog aplikasi memakai produk lokal Sociolla, sehingga dataset ini
+  beserta cabang kode Sephora sudah dihapus)
 
 > AFASkin adalah alat bantu edukasi, bukan pengganti diagnosis dokter kulit.

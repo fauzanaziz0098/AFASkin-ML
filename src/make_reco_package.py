@@ -1,6 +1,6 @@
 """Kemas data modul rekomendasi menjadi data/processed/afaskin_reco_local.zip untuk notebook 06 (Google Colab).
 
-Sumber: katalog skincare brand lokal Sociolla (Dataset/tambahan/sociolla_local, hasil scrape_sociolla.py).
+Sumber: katalog skincare brand lokal Sociolla (Dataset/sociolla_local, hasil scrape_sociolla.py).
 Isi zip:
   products.csv              produk: nama, brand, kategori Sociolla, harga Rp, ingredients INCI, deskripsi, statistik rating
   reviews_compact.csv.gz    ulasan TANPA teks: product_id, author_id (hash), rating, rating efektivitas, rekomendasi,
@@ -16,7 +16,7 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-SRC = ROOT / "Dataset" / "tambahan" / "sociolla_local"
+SRC = ROOT / "Dataset" / "sociolla_local"
 OUT = ROOT / "data" / "processed" / "reco_local"
 
 if __name__ == "__main__":

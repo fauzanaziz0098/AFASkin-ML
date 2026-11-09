@@ -1,5 +1,5 @@
 """
-AFASkin - downloader dataset tambahan.
+AFASkin - downloader dataset (Roboflow/Kaggle) ke folder Dataset/.
 
 Jalankan dari folder ini:
     pip install roboflow kaggle
