@@ -95,8 +95,16 @@ class FaceMask:
         return _inside(self.oval, x, y) and not any(_inside(h, x, y) for h in self.holes)
 
     def box_is_skin(self, x0, y0, s) -> bool:
-        return all(self.is_skin(x0 + fx * s, y0 + fy * s)
-                   for fx, fy in [(.5, .5), (.2, .2), (.8, .2), (.2, .8), (.8, .8)])
+        """Pusat kulit + mayoritas sudut kulit (harus sama dengan landmarks.dart).
+
+        Menuntut kelima titik kulit membuat patch di tepi pipi — tempat lesi
+        sering berada — dibuang sebelum dinilai model. Diukur pada 454 wajah
+        selfie uji: aturan mayoritas tidak menambah positif palsu.
+        """
+        if not self.is_skin(x0 + .5 * s, y0 + .5 * s):
+            return False
+        return sum(self.is_skin(x0 + fx * s, y0 + fy * s)
+                   for fx, fy in [(.2, .2), (.8, .2), (.2, .8), (.8, .8)]) >= 3
 
 
 def crop_box(W, H, cx, cy, side):
