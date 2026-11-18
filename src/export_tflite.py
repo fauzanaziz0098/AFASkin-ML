@@ -5,6 +5,7 @@ Dataset/sephora_reviews/product_info.csv, recommender/ingredient_mapping.csv, sr
 Hasil: app/flutter/afaskin/assets/ml/
   skin_type.tflite                 CNN tipe kulit (ResNet50, input crop wajah 224x224 RGB 0-255)
   condition_<model>.tflite         CNN kondisi kulit (input patch kulit 224x224 RGB 0-255)
+                                     v3 dari outputs/condition_v3 kalau sudah ada
   face_landmarks.tflite            model landmark MediaPipe (memperhalus titik ML Kit Face Mesh)
   ml_config.json                   kelas, ROI, quality gate, pemindaian patch, kalibrasi & fusion, kuesioner
   catalog.json                     produk + skor model rekomendasi (notebook 06) + bahan aktif + ingredients
@@ -35,15 +36,40 @@ USD_TO_IDR = 16_000
 CONDITION_MODELS = ["MobileNetV2", "ResNet50"]     # keduanya diekspor; aplikasi memilih lewat ml_config.json
 
 
+class _DirArchive:
+    """Adapter supaya folder hasil Colab bisa dibaca seperti zip (nama -> bytes)."""
+
+    def __init__(self, root):
+        self.root = Path(root)
+
+    def namelist(self):
+        return [str(p.relative_to(self.root)) for p in self.root.rglob("*") if p.is_file()]
+
+    def read(self, name):
+        return (self.root / name).read_bytes()
+
+
 def latest(pattern):
-    files = sorted(glob.glob(str(ROOT / "outputs" / pattern)))
-    if not files:
+    """Berkas zip terbaru, atau folder bila pola cocok dengan folder."""
+    hits = sorted(glob.glob(str(ROOT / "outputs" / pattern)))
+    if not hits:
         sys.exit(f"Tidak ditemukan outputs/{pattern}")
-    return zipfile.ZipFile(files[-1])
+    p = hits[-1]
+    return zipfile.ZipFile(p) if p.lower().endswith(".zip") else _DirArchive(p)
 
 
 def read(z, suffix):
-    return z.read(next(n for n in z.namelist() if n.endswith(suffix)))
+    """Baca berkas di dalam zip/folder. Menuju sufiks, lalu jaga-jaga pakai nama dasarnya
+    (zip Colab berisi prefiks folder, folder hasil unduhan tidak)."""
+    names = z.namelist()
+    for n in names:
+        if n.endswith(suffix):
+            return z.read(n)
+    base = Path(suffix).name
+    for n in names:
+        if Path(n).name == base:
+            return z.read(n)
+    raise KeyError(f"{suffix} tidak ada di arsip")
 
 
 # ------------------------------------------------------------------ model -> tflite
@@ -108,7 +134,7 @@ def tflite_predict(path, batch):
     return np.array(out)
 
 
-def check_condition(models, classes):
+def check_condition(models, classes, test_dir=None, suffix=""):
     """Bandingkan Keras vs TFLite pada patch test lokal (sampel bertingkat per kelas)."""
     from PIL import Image
 
@@ -116,7 +142,7 @@ def check_condition(models, classes):
         ks = np.unique(t)
         return float(np.mean([2 * ((p == k) & (t == k)).sum() / max(1, (p == k).sum() + (t == k).sum()) for k in ks]))
 
-    test = ROOT / "data" / "processed" / "condition" / "test"
+    test = Path(test_dir) if test_dir else ROOT / "data" / "processed" / "condition" / "test"
     rng = np.random.default_rng(0); files, y = [], []
     for k, c in enumerate(classes):
         fs = sorted(os.listdir(test / c)); pick = rng.choice(len(fs), min(40, len(fs)), replace=False)
@@ -124,7 +150,7 @@ def check_condition(models, classes):
     x = np.stack([np.asarray(Image.open(f).convert("RGB"), dtype="float32") for f in files]); y = np.array(y)
     print("  cek akurasi (patch test lokal, 40/kelas):")
     for name, m in models.items():
-        pk = m.predict(x, verbose=0); pt = tflite_predict(OUT / f"condition_{name.lower()}.tflite", x)
+        pk = m.predict(x, verbose=0); pt = tflite_predict(OUT / f"condition_{name.lower()}{suffix}.tflite", x)
         print(f"    {name:12s} F1 macro keras {f1_score(y, pk.argmax(1), average='macro'):.3f} | tflite "
               f"{f1_score(y, pt.argmax(1), average='macro'):.3f} | argmax sama {(pk.argmax(1) == pt.argmax(1)).mean():.3f}")
 
@@ -188,15 +214,81 @@ def build_catalog(reco_zip, synonyms):
     return items, actives
 
 
+def export_condition_only():
+    """Perbarui HANYA model kondisi dari outputs/condition_v3.
+
+    Model tipe kulit, landmark, dan katalog rekomendasi tidak berubah, jadi
+    output Colab yang lain tidak perlu diunduh ulang.
+    """
+    cfg = json.loads((OUT / "ml_config.json").read_text(encoding="utf-8"))
+    cond_v3 = ROOT / "outputs" / "condition_v3"
+    v3_models = sorted((cond_v3 / "models").glob("*.keras")) if (cond_v3 / "models").is_dir() else []
+    if not v3_models:
+        sys.exit("outputs/condition_v3/models/*.keras tidak ada. Jalankan notebook 04 di Colab dulu.")
+    meta3 = json.loads((ROOT / "data" / "processed" / "condition_v3" /
+                        "preprocess_params.json").read_text(encoding="utf-8"))
+    classes = meta3["condition_classes"]
+    print("Model kondisi v3:", [p.stem for p in v3_models])
+
+    cond = {}
+    for m in CONDITION_MODELS:
+        p = cond_v3 / "models" / f"{m}.keras"
+        if p.exists():
+            cond[m] = to_tflite(p.read_bytes(), f"condition_{m.lower()}_v3",
+                                quant="fp16" if m == "MobileNetV2" else "int8")
+    check_condition(cond, classes, ROOT / "data" / "processed" / "condition_v3" / "test", suffix="_v3")
+
+    # kalibrasi T & alpha dari notebook 05 kalau sudah ada
+    fconf = None
+    try:
+        fconf = json.loads(read(latest("fusion*"), "fusion_config.json"))
+    except SystemExit:
+        pass
+    except Exception as e:
+        print("kalibrasi fusion dibaca gagal:", e)
+
+    models_cfg = {}
+    for m in CONDITION_MODELS:
+        if m not in cond:
+            continue
+        entry = {"model": f"condition_{m.lower()}_v3.tflite"}
+        fc = (fconf or {}).get("condition", {})
+        if fc.get("model") == m:
+            entry.update({"T": fc["T"], "alpha": fc["alpha"], "rule": fc["rule"]})
+        elif m in cfg.get("condition", {}).get("models", {}):
+            entry.update({k: cfg["condition"]["models"][m][k] for k in ("T", "alpha", "rule")})
+        models_cfg[m] = entry
+
+    cfg["condition"] = {**cfg.get("condition", {}), "classes": classes, "input_size": 224,
+                        "models": models_cfg}
+    if "ResNet50" in cond:
+        cfg["condition"]["default_model"] = "ResNet50"
+    cfg["version"] = "afaskin-ondevice-2026.11"
+    (OUT / "ml_config.json").write_text(json.dumps(cfg, indent=1, ensure_ascii=False), encoding="utf-8")
+
+    # berkas v2 yang tak lagi dirujuk
+    for old in OUT.glob("condition_*_v2.tflite"):
+        old.unlink()
+        print("  dihapus:", old.name)
+    print("ml_config.json diperbarui ->", json.dumps(models_cfg, ensure_ascii=False))
+    shutil.rmtree(TMP, ignore_errors=True)
+
+
 if __name__ == "__main__":
+    if "--condition-only" in sys.argv:
+        OUT.mkdir(parents=True, exist_ok=True)
+        export_condition_only()
+        raise SystemExit(0)
     OUT.mkdir(parents=True, exist_ok=True)
     # Model kondisi versi 2 (data selfie, notebook 02 bagian B) dipakai kalau sudah ada di outputs/
-    cond_zip = "condition_v2-*.zip" if glob.glob(str(ROOT / "outputs" / "condition_v2-*.zip")) else "condition-*.zip"
+    cond_zip = ("condition_v2*" if glob.glob(str(ROOT / "outputs" / "condition_v2*"))
+           else "condition-*")
     print("Model kondisi dari", cond_zip)
     # Rekomendasi: katalog brand lokal Sociolla (outputs/recommender_local) kalau sudah ada, kalau tidak Sephora
-    reco_zip = "recommender_local-*.zip" if glob.glob(str(ROOT / "outputs" / "recommender_local-*.zip")) else "recommender-*.zip"
+    reco_zip = ("recommender_local*" if glob.glob(str(ROOT / "outputs" / "recommender_local*"))
+            else "recommender-*")
     print("Katalog rekomendasi dari", reco_zip)
-    zs, zc, zf, zr = (latest(p) for p in ["skintype_v2-*.zip", cond_zip, "fusion-*.zip", reco_zip])
+    zs, zc, zf, zr = (latest(p) for p in ["skintype_v2*", cond_zip, "fusion*", reco_zip])
     fusion = json.loads(read(zf, "fusion/fusion_config.json"))
     calib = pd.read_csv(io.BytesIO(read(zf, "fusion/calibration.csv")))
     allm = pd.read_csv(io.BytesIO(read(zf, "fusion/fusion_all_models.csv")))
@@ -207,9 +299,30 @@ if __name__ == "__main__":
     print("Konversi model ke TFLite (dynamic range int8):")
     to_tflite(read(zs, "skintype_v2/models/best_skintype.keras"), "skin_type")
     # MobileNetV2 (depthwise conv) turun banyak dengan int8 dinamis (argmax sama hanya 74%), jadi pakai fp16
-    cond = {m: to_tflite(read(zc, f"/models/{m}.keras"), f"condition_{m.lower()}",
-                         quant="fp16" if m == "MobileNetV2" else "int8") for m in CONDITION_MODELS}
-    check_condition(cond, cond_info["classes"])
+    cond_v3 = ROOT / "outputs" / "condition_v3"
+    v3_models = sorted((cond_v3 / "models").glob("*.keras")) if (cond_v3 / "models").is_dir() else []
+    if v3_models:
+        # Model kondisi v3 (outputs/condition_v3, notebook 04 versi 3)
+        print("Model kondisi v3 dari outputs/condition_v3")
+        meta3 = json.loads((ROOT / "data" / "processed" / "condition_v3" /
+                            "preprocess_params.json").read_text())
+        cond_classes = meta3["condition_classes"]
+        cond = {m: to_tflite((cond_v3 / "models" / f"{m}.keras").read_bytes(),
+                             f"condition_{m.lower()}",
+                             quant="fp16" if m == "MobileNetV2" else "int8")
+                for m in CONDITION_MODELS if (cond_v3 / "models" / f"{m}.keras").exists()}
+        check_condition(cond, cond_classes)
+        cond_info = {"classes": cond_classes, "input_size": 224,
+                     "chosen_model": sorted(cond)[0]}
+        # kalibrasi T & alpha v3 dari notebook 05 (outputs/fusion)
+        zf3 = latest("fusion*")
+        fusion3 = json.loads(read(zf3, "fusion/fusion_config.json"))
+        if "condition_v3" in fusion3.get("condition", {}).get("model_dirs", {}):
+            fusion = fusion3
+    else:
+        cond = {m: to_tflite(read(zc, f"/models/{m}.keras"), f"condition_{m.lower()}",
+                             quant="fp16" if m == "MobileNetV2" else "int8") for m in CONDITION_MODELS}
+        check_condition(cond, cond_info["classes"])
 
     def fusion_params(task, model):
         """Kalibrasi T & bobot fusion untuk model tertentu (notebook 05)."""

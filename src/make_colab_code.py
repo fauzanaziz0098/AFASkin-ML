@@ -12,6 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = ["src/config.py", "src/data_utils.py", "src/selfie_patches.py",
+         "src/build_condition_v3.py",
          "app/flutter/afaskin/assets/ml/ml_config.json"]
 
 out = ROOT / "data" / "processed" / "afaskin_code.zip"

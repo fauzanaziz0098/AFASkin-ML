@@ -20,6 +20,9 @@ Dataset/acne9_acne-detection-nv9i6_v1/
 Dataset/acnenew_acne-new_v36/
 Dataset/skinmoni_klasifikasi-jenis-kulit-wajah-moni-yq7jl_v11/
 Dataset/skintype4_skin-types2_v1/
+# v3: dua sumber baru (Nov 2026), masing-masing ±4.600 gambar.
+Dataset/pimples-detection-14/
+Dataset/acne-image-kaggle/
 Dataset/sociolla_local/cache/
 Dataset/sociolla_local/reviews.csv
 Dataset/sociolla_local/scrape_log*.txt
