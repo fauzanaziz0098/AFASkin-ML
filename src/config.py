@@ -6,22 +6,23 @@ ROOT = Path(__file__).resolve().parents[1]
 ZIP_DIR = ROOT / "Dataset"
 RAW_DIR = ROOT / "data" / "raw"
 PROCESSED_DIR = ROOT / "data" / "processed"
-FIG_DIR = ROOT / "reports" / "figures"
-# MODEL_DIR dihapus: folder models/ hanya berisi .gitkeep dan tidak dipakai notebook
+OUTPUT_DIR = ROOT / "outputs"
+PACKAGES_DIR = OUTPUT_DIR / "packages"
+EDA_DIR = OUTPUT_DIR / "eda"
+FIG_DIR = EDA_DIR / "figures"
 RECO_DIR = ROOT / "recommender"
 
 # nama_folder_hasil_ekstrak: nama file zip di folder Dataset/
 # (Acne Detection v4 & v5 tidak dipakai lagi: keduanya bagian dari v1 9 kelas di bawah)
 DATASETS = {
     "skintype": "archive.zip",                                     # Oily/Dry/Normal (Kaggle)
-    "cosmetics": "archive3.zip",                                   # cosmetics.csv (Sephora)
 }
 
 # Roboflow Acne Detection v1 "All label" (9 kelas, YOLOv11), diunduh lewat Dataset/download_datasets.py
 ACNE9_DIR = ZIP_DIR / "acne9_acne-detection-nv9i6_v1"
 # Roboflow BuyumeDatasets acne-new v36: foto wajah penuh (domain selfie), lihat src/selfie_patches.py
 ACNENEW_DIR = ZIP_DIR / "acnenew_acne-new_v36"
-MODEL_CACHE = ROOT / "data" / "models"          # face_landmarker.task (diunduh otomatis)
+MODEL_CACHE = OUTPUT_DIR / "models"          # face_landmarker.task (diunduh otomatis)
 
 SKIN_TYPES = ["dry", "normal", "oily"]
 

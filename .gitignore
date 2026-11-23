@@ -10,6 +10,8 @@
 Dataset/*.zip
 Dataset/*.tar.gz
 Dataset/*.7z
+/Dataset/arsip/*
+!/Dataset/arsip/README.md
 
 
 # Dataset tambahan hasil unduh/scrape: isinya gambar mentah (~1 GB,
@@ -36,7 +38,21 @@ data/models/*
 # ---------- Model & output training ----------
 models/*
 !models/.gitkeep
-outputs/
+/outputs/*
+!/outputs/README.md
+!/outputs/eda/
+/outputs/eda/*
+!/outputs/eda/figures/
+/outputs/eda/figures/*
+!/outputs/eda/figures/*.png
+!/outputs/arsip/
+/outputs/arsip/*
+!/outputs/arsip/README.md
+!/outputs/arsip/figures/
+/outputs/arsip/figures/*
+!/outputs/arsip/figures/*.png
+/logs/*
+!/logs/README.md
 
 # ---------- App Flutter ----------
 # app/flutter/afaskin dikembangkan sebagai repo terpisah

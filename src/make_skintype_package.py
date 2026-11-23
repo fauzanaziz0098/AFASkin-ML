@@ -1,5 +1,5 @@
-"""Kemas semua sumber dataset tipe kulit (resolusi asli) menjadi data/processed/afaskin_skintype_raw.zip
-untuk notebook 03b (Google Colab).
+"""Kemas semua sumber dataset tipe kulit (resolusi asli) menjadi outputs/packages/afaskin_skintype_raw.zip
+untuk notebook 03 (Google Colab).
 
 Sumber yang dipakai (yang tidak ada dilewati otomatis):
   kaggle     Dataset/archive.zip                                   (Oily-Dry-Skin-Types, folder per kelas)
@@ -101,5 +101,7 @@ if __name__ == "__main__":
     idx = pd.DataFrame(rows)
     idx.to_csv(OUT / "index.csv", index=False)
     print(pd.crosstab(idx.source, idx.label, margins=True))
-    z = shutil.make_archive(str(ROOT / "data" / "processed" / "afaskin_skintype_raw"), "zip", OUT)
+    packs = ROOT / "outputs" / "packages"
+    packs.mkdir(parents=True, exist_ok=True)
+    z = shutil.make_archive(str(packs / "afaskin_skintype_raw"), "zip", OUT)
     print(f"{Path(z).name}: {Path(z).stat().st_size / 1e6:.0f} MB")

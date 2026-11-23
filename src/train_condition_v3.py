@@ -39,7 +39,7 @@ ONLY = sys.argv[1].split(",") if len(sys.argv) > 1 else None
 def ensure_data() -> None:
     if DATA_DIR.exists():
         return
-    with zipfile.ZipFile(C.PROCESSED_DIR / ZIP_NAME) as z:
+    with zipfile.ZipFile(C.PACKAGES_DIR / ZIP_NAME) as z:
         z.extractall(DATA_DIR)
 
 

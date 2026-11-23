@@ -1,4 +1,4 @@
-"""Kemas kode yang dibutuhkan notebook 02 di Google Colab menjadi `data/processed/afaskin_code.zip`.
+"""Kemas kode yang dibutuhkan notebook 02 di Google Colab menjadi `outputs/packages/afaskin_code.zip`.
 
 Isi zip mengikuti struktur folder proyek, sehingga `config.py` di Colab menemukan path yang sama:
   src/config.py, src/data_utils.py, src/selfie_patches.py
@@ -15,7 +15,7 @@ FILES = ["src/config.py", "src/data_utils.py", "src/selfie_patches.py",
          "src/build_condition_v3.py",
          "app/flutter/afaskin/assets/ml/ml_config.json"]
 
-out = ROOT / "data" / "processed" / "afaskin_code.zip"
+out = ROOT / "outputs" / "packages" / "afaskin_code.zip"
 out.parent.mkdir(parents=True, exist_ok=True)
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
     for f in FILES:

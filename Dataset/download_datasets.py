@@ -3,7 +3,7 @@ AFASkin - downloader dataset (Roboflow/Kaggle) ke folder Dataset/.
 
 Jalankan dari folder ini:
     pip install roboflow kaggle
-    python download_datasets.py            # semua dataset
+    python download_datasets.py            # sumber Roboflow aktif
     python download_datasets.py --only acne9 skintype4
 
 API key:
@@ -41,7 +41,7 @@ ROBOFLOW = {
                    "Klasifikasi Jenis Kulit Wajah (moni): normal, combination, dry, oily + box wajah - CC BY 4.0, ~4.4k img"),
 }
 
-FIXED_VERSION = {"acnenew": 36}   # versi yang dipakai notebook (hindari versi teraugmentasi)
+FIXED_VERSION = {"acne9": 1, "acnenew": 36, "skintype4": 1, "skinmoni": 11}
 
 KAGGLE = {
     # Katalog produk + ingredients yang lebih besar dari cosmetics.csv
@@ -87,7 +87,11 @@ def download_roboflow(name, key, pick_version=None):
             pick_version = int(s)
         else:
             pick_version = versions[-1][0] if versions else 1
-    dest = os.path.join(HERE, f"{name}_{proj}_v{pick_version}")
+    # Nama folder SkinMoni dipertahankan untuk kompatibilitas konfigurasi.
+    dirname = f"{name}_{proj}_v{pick_version}"
+    base = os.path.join(HERE, "arsip") if name in {"acnetypes6", "faceskin13", "skinprob6"} else HERE
+    os.makedirs(base, exist_ok=True)
+    dest = os.path.join(base, dirname)
     rf = Roboflow(api_key=key)
     rf.workspace(ws).project(proj).version(pick_version).download(fmt, location=dest)
     print("  -> tersimpan di", dest)
@@ -96,7 +100,7 @@ def download_roboflow(name, key, pick_version=None):
 def download_kaggle(name):
     slug, desc = KAGGLE[name]
     print(f"\n=== [{name}] {desc}")
-    dest = os.path.join(HERE, name)
+    dest = os.path.join(HERE, "arsip", name)
     os.makedirs(dest, exist_ok=True)
     subprocess.run([sys.executable, "-m", "kaggle", "datasets", "download", "-d", slug,
                     "-p", dest, "--unzip"], check=False)
@@ -108,7 +112,7 @@ if __name__ == "__main__":
     ap.add_argument("--only", nargs="*", help="pilih: " + " ".join(list(ROBOFLOW) + list(KAGGLE)))
     ap.add_argument("--acne9-version", type=int, help="nomor versi 9 kelas (lewati prompt)")
     a = ap.parse_args()
-    targets = a.only or (list(ROBOFLOW) + list(KAGGLE))
+    targets = a.only or ["acne9", "acnenew", "skintype4", "skinmoni"]
     key = rf_key() if any(t in ROBOFLOW for t in targets) else None
     for t in targets:
         try:

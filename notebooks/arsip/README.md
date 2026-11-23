@@ -1,0 +1,7 @@
+# Arsip notebook
+
+Notebook di folder ini bukan bagian dari urutan utama `01 → 02/03 → 04 → 05 → 06 → 07`.
+
+- `04_kaggle.ipynb` adalah varian notebook 04 untuk Kaggle, jika GPU Colab tidak tersedia. Pasang dataset `afaskin_condition_v3` sebagai Input di Kaggle. Jangan menjalankan kedua varian untuk satu rangkaian hasil.
+- `04b_lengkapi_v3.ipynb` adalah utilitas pemulihan eksperimen v3. Ia menghitung kembali probabilitas dari checkpoint yang sudah ada, bukan melatih model yang belum selesai. Gunakan notebook 04 utama untuk hasil baru dan pemilihan model berdasarkan validasi. Jika memulihkan run lama, pisahkan folder hasilnya agar tabel atau konfigurasi utama tidak tertimpa.
+- `09_finetune_lokal.ipynb` adalah versi lokal berbiaya rendah dari notebook 08. **Hasilnya tidak berlaku.** Sampler lama memakai `reset_index(drop=True)` sehingga nama berkas petak menjadi `0000000.jpg` dan bertabrakan lintas split: dari 103.062 berkas latih hanya 82.014 yang labelnya benar, dan 13.025 di antaranya berasal dari split lain. Notebook ini digantikan oleh run `outputs/condition_v31/hardneg/ft_repaired` yang memakai nama hash `sha1(path|x|y|s)[:16]` dan sudah diaudit. Simpan sebagai catatan sejarah, jangan dipakai untuk angka baru.

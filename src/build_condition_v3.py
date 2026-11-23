@@ -7,7 +7,7 @@ Perubahan dari v2 (afaskin_condition_v2.zip):
     mengalami domain gap skala.
   * sumber baru: pimples-detection-14 (bbox, 10 kelas, ±4.600 gambar) dan
     acne-image-kaggle (folder, 5 kelas, ±4.600 gambar). Keduanya menambah
-    kelas yang sebelumnya nol di data selfie: Blackhead, Cysts, Papular,
+    contoh luar domain selfie untuk Blackhead, Cysts, Papular,
     Purulent, Whitehead, Milium.
   * Gambar Kaggle punya bingkai hitam ±80%; bagian klinisnya dipotong lalu
     ditempatkan pada ±31% patch di atas latar kulitnya sendiri (blur) supaya
@@ -15,7 +15,7 @@ Perubahan dari v2 (afaskin_condition_v2.zip):
 
 Split dihitung per foto asli (source_id) SEBELUM patch diekstrak, jadi satu
 foto asli tidak bisa tersebar ke dua split. Hasil:
-data/processed/condition_v3/<split>/<kelas>/*.jpg + manifest + zip.
+data/processed/condition_v3/<split>/<kelas>/*.jpg + manifest, dan ZIP di outputs/packages/.
 """
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ import data_utils as U
 import selfie_patches as SP
 
 OUT = C.PROCESSED_DIR / "condition_v3"
-ZIP = C.PROCESSED_DIR / "afaskin_condition_v3.zip"
+ZIP = C.PACKAGES_DIR / "afaskin_condition_v3.zip"
 
 SPLITS = ["train", "valid", "test"]
 
@@ -334,7 +334,6 @@ def main() -> None:
     print(manifest.groupby(["split", "label"]).size().unstack(fill_value=0).to_string(), flush=True)
 
     manifest.to_csv(OUT / "condition_manifest.csv", index=False)
-    manifest.to_csv(C.PROCESSED_DIR / "condition_v3_manifest.csv", index=False)
     meta = {"params": P, "condition_classes": C.CONDITION_CLASSES + ["Clear"],
             "sources": {"acne9": "Roboflow skin-care-d6meh/acne-detection-nv9i6 v1",
                         "pimples": "HuggingFace KhaMinh/my-acne-dataset Pimples-detection-14",
@@ -345,6 +344,7 @@ def main() -> None:
                           for c in C.CONDITION_CLASSES + ["Clear"]}}
     (OUT / "preprocess_params.json").write_text(json.dumps(meta, indent=2, default=int))
 
+    ZIP.parent.mkdir(parents=True, exist_ok=True)
     if ZIP.exists():
         ZIP.unlink()
     z = shutil.make_archive(str(ZIP.with_suffix("")), "zip", OUT)
