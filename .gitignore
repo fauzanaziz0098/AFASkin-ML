@@ -124,3 +124,12 @@ desktop.ini
 
 # Dataset besar hasil unduhan (ACNE04 via HuggingFace)
 Dataset/acne04_hf/
+
+# Kunci API dan kredensial (jangan pernah masuk repo)
+.secrets/
+
+# Hasil eksperimen (log, tangkapan layar, berkas sementara)
+logs/eksperimen/
+
+# Dataset hasil unduhan Roboflow/Dataset kandidat
+Dataset/lesi_langka/
