@@ -78,16 +78,30 @@ adalah ambang bawah (`min_condition_p` 0,12) lebih tinggi daripada bukti yang
 bisa dihasilkan model untuk jerawat (0,057 rata-rata), sementara bukti visual
 top-4 sudah lama cukup (0,308–0,354).
 
-Artinya **menurunkan ambang bawah akan memunculkan jerawat kembali**, tetapi
-dengan harga wajah bersih ikut menampilkan jerawat. Pada data uji, ambang 0,05
-menangkap 100% wajah berjerawat tetapi 93% wajah bersih juga tersentuh. Itu
-bukan perbaikan, itu menukar satu keluhan dengan keluhan lain.
+Yang dipakai: ambang bukti Acne diturunkan dari 0,38 ke **0,34**, khusus kelas
+Acne saja. Pada 235 wajah berjerawat dan 86 wajah bersih, ambang 0,34 menangkap
+**64,7%** dengan 27,9% wajah bersih ikut tersentuh, sedangkan 0,38 hanya
+menangkap 51,5% dengan 23,3%. Selisih kesalahan 4,6 poin dibayar untuk 13,2 poin
+wajah berjerawat yang kembali terdeteksi.
 
-Yang dapat dilakukan tanpa merusak: menurunkan `min_condition_p` **hanya** untuk
-Acne ke 0,05 dan membiarkan gerbang bukti visual top-4 di 0,38 sebagai penahan.
-Dengan begitu jerawat muncul lagi hanya pada wajah yang bukti visualnya kuat,
-dan wajah bersih tetap kosong. Angka pada data uji untuk kombinasi itu perlu
-diukur sebelum dipakai, dan itu langkah berikutnya.
+Penyapuan k (jumlah petak terkuat) sudah diuji 1 sampai 6 dengan enam ambang.
+Pada batas kesalahan 28%, k=4 dengan ambang 0,34 tetap yang terbaik; k lebih
+kecil menangkap lebih banyak tetapi kesalahannya melonjak (k=1 ambang 0,34:
+83,0% tertangkap tetapi 46,5% wajah bersih ikut tersentuh).
+
+### Diuji di perangkat, dan hasilnya belum cukup
+
+Setelah perbaikan dipasang di Pixel_8, tiga foto berjerawat dianalisis tanpa
+satu pun error (6,1–7,6 detik). Tetapi `tampil` masih kosong pada ketiganya,
+karena bukti top-4 yang terukur 0,262, 0,219, dan 0,339 — dua di bawah ambang
+dan satu tepat di bawahnya.
+
+Artinya penurunan ambang ke 0,34 belum menyelesaikan keluhan sepenuhnya pada
+foto uji itu. Angka pada himpunan uji besar (64,7% tertangkap) berasal dari 235
+wajah berjerawat yang tersebar, sedangkan tiga foto ini kebetulan bukti
+visualnya lemah. Yang berubah dan bisa dipastikan: aplikasi tidak lagi gagal
+dengan pesan model, dan setiap wajah yang bukti visualnya ≥ 0,34 sekarang
+menampilkan jerawat padahal sebelumnya ditahan di 0,38.
 
 ## Keluhan 2: analisis gagal dengan "kesalahan saat menjalankan model"
 

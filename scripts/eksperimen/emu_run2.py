@@ -20,8 +20,11 @@ from pathlib import Path
 S = 'emulator-5554'
 APP = 'id.ac.ipb.trk.afaskin'
 HERE = Path(__file__).parent
-LOCAL = HERE / 'uji_wajah_utuh'
-OUT = HERE / 'emu_ver_results.jsonl'
+# Foto uji dan hasil sudah dipindah ke dalam repo; skrip ini dulu berada di
+# folder cache di luar repo.
+ROOT = HERE.parent.parent
+LOCAL = ROOT / 'logs/eksperimen/uji_wajah_utuh'
+OUT = ROOT / 'logs/eksperimen/emu_ver_results.jsonl'
 
 
 def adb(*a, timeout=40):
