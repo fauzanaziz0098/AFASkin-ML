@@ -121,3 +121,6 @@ Thumbs.db
 desktop.ini
 .idea/
 .vscode/
+
+# Dataset besar hasil unduhan (ACNE04 via HuggingFace)
+Dataset/acne04_hf/
