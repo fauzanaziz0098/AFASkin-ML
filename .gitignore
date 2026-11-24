@@ -133,3 +133,6 @@ logs/eksperimen/
 
 # Dataset hasil unduhan Roboflow/Dataset kandidat
 Dataset/lesi_langka/
+
+# Model MediaPipe yang diunduh otomatis
+*.task
