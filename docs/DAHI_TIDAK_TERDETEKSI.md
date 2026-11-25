@@ -102,39 +102,57 @@ yang boleh menyatu.
 
 ## Peringatan yang harus dibaca sebelum menganggap ini selesai
 
-Pengukuran lanjutan dengan **model yang benar-benar terdeploy** memberi hasil
-yang berlawanan dengan tabel di atas, dan itu harus disebut:
+> **Koreksi.** Angka pada versi pertama bagian ini tidak sahih dan sudah diganti.
+> Pengukurannya memakai urutan kelas acnenew yang keliru
+> (`acne, pimple, scar, spot, mole1, mole2`), padahal urutan sebenarnya menurut
+> `data.yaml` adalah `acne, mole1, mole2, pimple, scar, spot`. Kelompok yang saya
+> sebut "wajah bersih" karena itu sebenarnya berisi wajah dengan `spot + pimple`,
+> yaitu wajah berjerawat. Angka di bawah adalah pengukuran ulang dengan urutan
+> yang benar, dikonfirmasi lewat `scripts/eksperimen/cek_urutan_kelas.py`.
 
-45 wajah berjerawat dibandingkan 45 wajah yang hanya punya kotak spot/mole
-(yaitu wajah **bertanda hitam atau tahi lalat**, bukan kulit bersih):
+Pengukuran ulang dengan model terdeploy, 22 wajah per kelompok, urutan kelas
+sudah benar:
 
-| Aturan | Tangkap | Palsu |
+| Kelompok | Bukti Acne top-4 median | Tampil jerawat (ambang 0,34) |
 |---|---:|---:|
-| sekarang: mean ≥ 0,12 AND top4 ≥ 0,34 | 8,9% | 15,6% |
-| top4 ≥ 0,30 saja | 60,0% | 57,8% |
-| top4 ≥ 0,34 saja (yang dipakai) | 51,1% | 55,6% |
+| Jerawat aktif | **0,408** | **72,7%** |
+| Bekas saja | 0,288 | 40,9% |
+| Bersih (tahi lalat saja) | 0,364 | **59,1%** |
 
-Bukti top-4 median pada kelompok itu 0,341 untuk wajah berjerawat dan **0,374**
-untuk wajah bertanda — kelompok bertanda justru lebih tinggi. Artinya pada foto
-selfie, model ini **tidak bisa membedakan jerawat dari bekas hitam dan tahi
-lalat**; tidak ada ambang yang memisahkan keduanya.
+Urutannya sekarang benar: jerawat tertinggi. Tetapi dua hal tetap buruk:
 
-Konsekuensi yang jujur: pencabutan syarat rata-rata membuat aplikasi lebih peka
-terhadap jerawat — itu yang diminta, dan terbukti pada empat foto dahi — tetapi
-pada wajah yang bertanda hitam atau bertahi lalat, jerawat juga akan lebih
-sering muncul padahal tidak ada.
+1. Wajah bersih (0,364) masih **lebih tinggi** dari wajah berbekas (0,288).
+   Model memberi bukti jerawat lebih kuat pada kulit bertahi lalat daripada pada
+   kulit berbekas.
+2. Ambang 0,34 membuat jerawat tampil pada **59,1% wajah bertahi lalat**.
 
-Catatan kelemahan pengukuran ini: kelompok pembandingnya bukan kulit bersih,
-melainkan wajah bertanda, jadi angka "palsu" di atas bukan angka kesalahan pada
-kulit murni. Angka untuk kulit bersih sesungguhnya ada di tabel sebelumnya
-(0 dari 86 wajah bersih ditahan syarat rata-rata), tetapi itu dihitung dengan
-head yang berbeda dari model terdeploy.
+Dengan kata lain, model ini tidak membedakan jerawat dari kulit normal. Bukti
+pada wajah berjerawat 0,408 dan pada kulit bertahi lalat 0,364 hanya terpaut
+0,044. Tidak ada ambang yang bisa memisahkan angka sedekat itu: menurunkannya
+menambah sensitivitas, menaikkannya mengembalikan keluhan "jerawat tidak
+terdeteksi".
 
-Yang bisa disimpulkan dengan aman: perbaikan ini menukar "jerawat tidak muncul"
-menjadi "jerawat muncul lebih sering, termasuk pada wajah bertanda". Selisih itu
-tidak bisa ditutup dengan ambang, karena bukti kedua kelompok berimpit. Yang bisa
-menutupnya adalah model yang lebih baik pada kelas bekas hitam, dan itu kembali
-ke kekurangan data latih yang sudah tercatat.
+## Pemetaan label: bukan masalahnya
+
+Sempat saya duga `CLASS_MAP` yang menggabungkan `spot` (bekas hitam) dan `scar`
+(bopeng) ke kelas Scars adalah akar kekacauan. Tiga pemetaan diuji pada 57.281
+petak domain aplikasi:
+
+| Pemetaan | macro-F1 | Scars F1 | Bekas hitam dikenali |
+|---|---:|---:|---:|
+| **sekarang** (spot+scar ke Scars) | **0,180** | **0,294** | **36,8%** |
+| spot ke Clear | 0,154 | 0,085 | 8,8% |
+| scar ke Clear | 0,173 | 0,270 | 33,9% |
+
+Pemetaan yang sekarang justru yang terbaik. Memisahkan bekas hitam memperburuk
+segalanya, karena label UI aplikasi untuk `scars` memang **"bekas jerawat"**
+dengan penjelasan "noda gelap **atau** tekstur tidak rata" — jadi mencakup dua
+hal itu memang disengaja, bukan salah tulis.
+
+**Kesimpulan: `CLASS_MAP` tidak diubah.** Perbaikan tidak ada di pemetaan label,
+dan tidak ada di ambang. Yang kurang adalah model yang bisa membedakan lesi dari
+kulit normal, dan itu kembali ke kekurangan data latih berlabel lesi di foto
+wajah penuh.
 
 ## Hasil di perangkat
 
