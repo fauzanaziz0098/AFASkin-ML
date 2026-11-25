@@ -23,7 +23,7 @@ HERE = Path(__file__).parent
 # Foto uji dan hasil sudah dipindah ke dalam repo; skrip ini dulu berada di
 # folder cache di luar repo.
 ROOT = HERE.parent.parent
-LOCAL = ROOT / 'logs/eksperimen/uji_wajah_utuh'
+LOCAL = ROOT / 'logs/eksperimen/uji_skenario'
 OUT = ROOT / 'logs/eksperimen/emu_ver_results.jsonl'
 
 
