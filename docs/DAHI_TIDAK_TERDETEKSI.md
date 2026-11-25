@@ -100,6 +100,42 @@ yang kebetulan berkoordinat dekat digabung menjadi satu dan salah satunya
 digambar di foto yang salah. Sekarang hanya lesi dari `view_index` yang sama
 yang boleh menyatu.
 
+## Peringatan yang harus dibaca sebelum menganggap ini selesai
+
+Pengukuran lanjutan dengan **model yang benar-benar terdeploy** memberi hasil
+yang berlawanan dengan tabel di atas, dan itu harus disebut:
+
+45 wajah berjerawat dibandingkan 45 wajah yang hanya punya kotak spot/mole
+(yaitu wajah **bertanda hitam atau tahi lalat**, bukan kulit bersih):
+
+| Aturan | Tangkap | Palsu |
+|---|---:|---:|
+| sekarang: mean ≥ 0,12 AND top4 ≥ 0,34 | 8,9% | 15,6% |
+| top4 ≥ 0,30 saja | 60,0% | 57,8% |
+| top4 ≥ 0,34 saja (yang dipakai) | 51,1% | 55,6% |
+
+Bukti top-4 median pada kelompok itu 0,341 untuk wajah berjerawat dan **0,374**
+untuk wajah bertanda — kelompok bertanda justru lebih tinggi. Artinya pada foto
+selfie, model ini **tidak bisa membedakan jerawat dari bekas hitam dan tahi
+lalat**; tidak ada ambang yang memisahkan keduanya.
+
+Konsekuensi yang jujur: pencabutan syarat rata-rata membuat aplikasi lebih peka
+terhadap jerawat — itu yang diminta, dan terbukti pada empat foto dahi — tetapi
+pada wajah yang bertanda hitam atau bertahi lalat, jerawat juga akan lebih
+sering muncul padahal tidak ada.
+
+Catatan kelemahan pengukuran ini: kelompok pembandingnya bukan kulit bersih,
+melainkan wajah bertanda, jadi angka "palsu" di atas bukan angka kesalahan pada
+kulit murni. Angka untuk kulit bersih sesungguhnya ada di tabel sebelumnya
+(0 dari 86 wajah bersih ditahan syarat rata-rata), tetapi itu dihitung dengan
+head yang berbeda dari model terdeploy.
+
+Yang bisa disimpulkan dengan aman: perbaikan ini menukar "jerawat tidak muncul"
+menjadi "jerawat muncul lebih sering, termasuk pada wajah bertanda". Selisih itu
+tidak bisa ditutup dengan ambang, karena bukti kedua kelompok berimpit. Yang bisa
+menutupnya adalah model yang lebih baik pada kelas bekas hitam, dan itu kembali
+ke kekurangan data latih yang sudah tercatat.
+
 ## Hasil di perangkat
 
 Empat foto berlesi di dahi yang sebelumnya **semuanya gagal**, sekarang:
