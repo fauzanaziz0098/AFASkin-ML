@@ -136,3 +136,5 @@ Dataset/lesi_langka/
 
 # Model MediaPipe yang diunduh otomatis
 *.task
+
+docs/
