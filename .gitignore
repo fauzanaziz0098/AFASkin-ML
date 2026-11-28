@@ -34,6 +34,10 @@ data/raw/*
 data/processed/*
 !data/**/.gitkeep
 data/models/*
+# `processed/` menyimpan hasil ekstraksi afaskin_condition_v3.zip: 72.520 petak,
+# 0,75 GB. Cukup zip-nya yang di-commit (outputs/packages/), isinya dibuat ulang
+# lewat notebook 02 atau dengan mengekstrak zip itu.
+processed/*
 
 # ---------- Model & output training ----------
 models/*

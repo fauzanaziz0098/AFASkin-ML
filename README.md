@@ -19,6 +19,67 @@ Aplikasi Flutter berada di [repo terpisah](https://github.com/izerhaf7/afaskin/t
 
 Varian Kaggle dan utilitas pemulihan ada di [arsip](notebooks/arsip/README.md) dan bukan bagian dari alur utama. Notebook 09 (`09_finetune_lokal`) juga diarsipkan karena hasilnya tercemar bug penamaan petak dan sudah digantikan run `ft_repaired`. Notebook 08 hanya dipakai kalau false positive pada wajah bersih akan dibereskan; jalur wajib 01–07 tidak bergantung padanya. Di Colab, letakkan paket input di `MyDrive/AFASkin/`; keluaran disimpan ke `MyDrive/AFASkin/outputs/`. Salin artefak yang diperlukan ke `outputs/` untuk meneruskan proses secara lokal. Jangan campur probabilitas, label, atau checkpoint dari run berbeda. `AFASKIN_FUSION_OUTPUT` dan `AFASKIN_RECO_OUTPUT` dapat memisahkan hasil eksperimen lokal dari artefak demo.
 
+## Output di dalam notebook
+
+Notebook hanya menampilkan hasil bila output itu **tersimpan di dalam berkas
+`.ipynb`**. Berkas yang belum pernah dijalankan akan terbuka kosong sekalipun
+kodenya benar. Status saat ini:
+
+| Notebook | Output tersimpan |
+|---|---|
+| 01, 02, 05, 06, 07 | Ada. Dijalankan penuh di mesin lokal, 0 galat. |
+| 03, 04, 08 | Ada. Pelatihannya di Colab GPU, jadi yang tersimpan adalah sel **Ringkasan hasil tersimpan**: tabel perbandingan, laporan per kelas, dan gambar evaluasi yang dibaca dari artefak resmi di `outputs/`. |
+
+### Notebook yang dipakai adalah versi di repo ini
+
+Sudah dibandingkan sel demi sel terhadap 16 versi notebook di Google Drive:
+
+- **03** — `03_model_skintype.ipynb` identik dengan versi Drive terbaru kecuali sel
+  ringkasan yang ditambahkan di sini. Repo = versi terkini.
+- **08** — sama: repo identik dengan `08_finetune_backbone.ipynb` di Drive kecuali
+  sel ringkasan. Repo = versi terkini.
+- **04** — repo justru **lebih baru** daripada semua versi Drive. Repo sudah punya
+  percabangan `IN_COLAB` sehingga bisa dijalankan di Colab maupun lokal; versi
+  Drive masih memanggil `google.colab.drive.mount` tanpa syarat.
+
+Bukti bahwa artefak `condition_v3` di repo memang berasal dari run notebook 04 yang
+sekarang dipakai: notebook 07 membaca `outputs/condition_v3/models/ResNet50.keras`
+dan mereproduksi angka v3.1 yang dilaporkan (macro F1 0,6903), dan
+`probs_test_CustomCNN.npy` menghasilkan Accuracy 0,4258 / F1 macro 0,4122 — sama persis
+dengan `comparison_test.csv`.
+
+Karena itu notebook 03, 04, dan 08 **tidak** disalin dari Drive. Versi Drive memakai
+kode lebih tua: untuk notebook 04 versi itu menampilkan ResNet50 Accuracy 0.6905,
+sedangkan `outputs/condition_v3/comparison_test.csv` mencatat 0.6746 — dua run
+berbeda. Angka di notebook harus sama dengan angka yang dilaporkan, jadi sel ringkasan
+membaca artefak repo, bukan output run lain.
+
+### Notebook 04 tidak boleh dijalankan ulang di lokal
+
+`outputs/condition_v3/models/` berisi tiga model, tetapi `history_CustomCNN.json` tidak
+ada (di Drive pun tidak ada di folder `condition_v3`). Syarat muat di dalam notebook
+adalah **model dan history sama-sama ada**, sehingga `train("CustomCNN")` akan
+menjalankan 30 epoch dari nol dan menimpa `CustomCNN.keras` yang angkanya sudah
+tercatat di laporan. `src/jalankan_notebook.py` karena itu melewati notebook 04;
+gunakan `--paksa-latih` hanya setelah mencadangkan `outputs/`.
+
+Untuk menjalankan dan menyimpan output:
+
+```bash
+python src/jalankan_notebook.py --cek      # lihat status tanpa menjalankan
+python src/jalankan_notebook.py 01 05 07   # jalankan yang disebut
+python src/jalankan_notebook.py            # jalankan semua yang bisa lokal
+```
+
+Notebook Colab (03, 04, 08) dilewati skrip karena memanggil `google.colab` dan
+membutuhkan GPU. Untuk melengkapi outputnya, buka di Colab lalu **simpan**
+berkasnya (Ctrl+S); output ikut tersimpan di `.ipynb`.
+
+Yang harus dihindari: menjalankan `jupyter nbconvert --clear-output` sebelum
+commit, atau meng-commit notebook tanpa pernah membukanya. Keduanya membuat
+berkas terbuka kosong. Untuk mengosongkan output dengan sengaja, pakai
+`python src/jalankan_notebook.py --hapus-output`.
+
 ## Persiapan lokal
 
 Gunakan Python 3.11 atau 3.12. Dari root repo:
