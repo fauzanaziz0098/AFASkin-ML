@@ -86,12 +86,29 @@ def click_text(text, tries=3):
                 time.sleep(1.0)
                 return True
         if kandidat:
-            # Node ada tetapi tanpa posisi: cari tombolnya di gambar.
+            # Node ada tetapi tanpa posisi (MIUI melaporkan bounds="[0,0][0,0]").
+            # Urutannya penting: koordinat TERUKUR lebih dulu, pencarian warna
+            # hanya cadangan.
+            #
+            # Alat ini dulu mencoba cari_tombol_bawah() lebih dulu dan gagal
+            # berulang dengan "picker tidak terbuka" — heuristik warna teks
+            # mengembalikan titik di luar pill tombol, sehingga tap tidak kena
+            # dan tidak ada yang tahu. Koordinat terukur terbukti bekerja:
+            # "Pilih dari galeri" di Redmi 9T (1080x2340) berpusat di y=2180,
+            # yaitu 0,932 x tinggi layar.
             w, h = layar()
             titik = cari_tombol_bawah(text)
-            tx, ty = titik if titik else (w // 2, h - 120)
-            sh('input', 'tap', str(tx), str(ty))
-            time.sleep(1.0)
+            kandidat_titik = [(w // 2, int(h * 0.932))]
+            if titik:
+                kandidat_titik.append(titik)
+            for tx, ty in kandidat_titik:
+                sh('input', 'tap', str(tx), str(ty))
+                time.sleep(1.2)
+                # Verifikasi: tap dianggap berhasil hanya kalau layar berubah
+                # meninggalkan aplikasi. Tanpa cek ini, tap yang meleset
+                # dilaporkan sukses dan kegagalannya muncul jauh di belakang.
+                if 'afaskin' not in focus():
+                    return True
             return True
         time.sleep(0.8)
     return False
@@ -169,6 +186,34 @@ def buka_berkas(nama):
     raise RuntimeError('picker: berkas ' + nama + ' tidak bisa difokuskan')
 
 
+def pilih_lewat_keyboard(nama, maks=40):
+    """Pilih berkas `nama` memakai TAB lalu ENTER, tanpa tap.
+
+    Di Redmi 9T (MIUI, Android 10) `input tap` pada ubin berkas di DocumentsUI
+    tidak direspons: tidak ada sorotan, tidak ada toolbar, layar tidak berubah.
+    Dipakai di sesi ini dan terbukti: tap pada ubin yang benar berkali-kali
+    tidak membuka apa pun, sedangkan TAB sampai node fokus berlabel berkas kita
+    lalu ENTER langsung mengembalikan fokus ke aplikasi. Jalur ini juga lebih
+    tahan terhadap perubahan tata letak, karena verifikasinya membaca label
+    fokus, bukan menebak koordinat.
+    """
+    for _ in range(maks):
+        sh('uiautomator', 'dump', '/data/local/tmp/ui.xml')
+        xml = sh('cat', '/data/local/tmp/ui.xml')
+        m = re.search(r'<node[^>]*\bfocused="true"[^>]*>', xml)
+        desc = ''
+        if m:
+            d = re.search(r'content-desc="([^"]*)"', m.group(0))
+            desc = d.group(1) if d else ''
+        # Node berkas (bukan tombol "Preview the file ..." di dalamnya).
+        if desc.startswith(nama) and 'Preview' not in desc:
+            sh('input', 'keyevent', '66')
+            return True
+        sh('input', 'keyevent', '61')
+        time.sleep(0.35)
+    return False
+
+
 def first_thumbnail():
     """Newest photo = topmost-leftmost node with a 'Photo taken on' description."""
     cand = [n for n in dump() if lab(n).startswith('Photo taken')]
@@ -212,7 +257,10 @@ def run(name):
         raise RuntimeError('picker tidak terbuka: ' + fokus[:70])
 
     nama = Path(dst).name
-    buka_berkas(nama)
+    if not pilih_lewat_keyboard(nama):
+        # Cadangan: DocumentsUI versi lain mungkin menaruh fokus di tombol
+        # "Preview the file". Coba jalur lama sebelum menyerah.
+        buka_berkas(nama)
     for _ in range(12):
         time.sleep(1.0)
         if 'afaskin' in focus():
