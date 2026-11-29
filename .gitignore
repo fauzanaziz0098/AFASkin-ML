@@ -142,3 +142,8 @@ Dataset/lesi_langka/
 *.task
 
 docs/
+
+# Berkas rilis: salinan APK untuk diunggah ke GitHub Releases.
+# Isinya 334 MB dan sudah tersimpan di release v1.1.0-build3, jadi tidak
+# perlu masuk riwayat git (repo sudah 189 MB tanpa ini).
+reports/rilis/
