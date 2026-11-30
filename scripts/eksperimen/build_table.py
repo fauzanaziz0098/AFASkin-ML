@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path('D:/Document Kuliah/Kuliah/Semester5/PM (Pembelajaran Mesin) - ML/PJBL')
+ROOT = Path(__file__).resolve().parents[2]   # akar repo, tidak bergantung lokasi mesin
 
 print('=== A. Perbandingan 3 arsitektur, label lama (condition_v3, test n=8.777)')
 a = pd.read_csv(ROOT / 'outputs/condition_v3/comparison_test.csv')

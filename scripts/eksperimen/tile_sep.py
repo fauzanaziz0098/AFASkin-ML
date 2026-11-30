@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path('D:/Document Kuliah/Kuliah/Semester5/PM (Pembelajaran Mesin) - ML/PJBL')
+ROOT = Path(__file__).resolve().parents[2]   # akar repo, tidak bergantung lokasi mesin
 AUD = ROOT / 'outputs/condition_v31/hardneg/label_audit'
 OUT = AUD / 'probe11'
 

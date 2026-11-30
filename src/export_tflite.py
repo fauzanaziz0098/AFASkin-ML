@@ -12,8 +12,9 @@ Hasil: app/flutter/afaskin/assets/ml/
 ResNet50 dikuantisasi *dynamic range* (int8, ±4x lebih kecil), MobileNetV2 disimpan float16. Akurasinya dicek ulang pada
 patch test lokal (data/processed/condition/test).
 
-Butuh Python dengan TensorFlow 2.16-2.19 (Python 3.11/3.12):
-    C:/Users/fauza/afaskin-venv/Scripts/python.exe src/export_tflite.py
+Butuh Python dengan TensorFlow 2.16-2.19 (Python 3.11/3.12). Jalankan dari akar
+repo:
+    python src/export_tflite.py
 """
 import ast
 import glob

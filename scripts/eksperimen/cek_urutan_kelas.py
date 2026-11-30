@@ -13,7 +13,7 @@ kesalahannya jelas sebelum diperbaiki.
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path('D:/Document Kuliah/Kuliah/Semester5/PM (Pembelajaran Mesin) - ML/PJBL')
+ROOT = Path(__file__).resolve().parents[2]   # akar repo, tidak bergantung lokasi mesin
 LAB = ROOT / 'Dataset/acnenew_acne-new_v36/train/labels'
 YAML = ROOT / 'Dataset/acnenew_acne-new_v36/data.yaml'
 

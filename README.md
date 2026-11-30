@@ -98,6 +98,21 @@ TensorFlow diperlukan untuk notebook 07 dan konversi model. MediaPipe diperlukan
 - [`outputs/`](outputs/README.md) berisi model, evaluasi, grafik, dan paket lokal (`outputs/packages/`). Eksperimen yang tidak dipakai alur utama ada di [`outputs/arsip/`](outputs/arsip/README.md). Dataset siap pakai tetap berada di `data/processed/` karena menjadi input notebook.
 - [`logs/`](logs/README.md) menampung log lokal ML, aplikasi Flutter, pengambilan data, dan eksperimen.
 
+## Struktur repo
+
+```
+src/                 skrip yang dipanggil notebook, bisa dijalankan ulang
+notebooks/           01-08, urutan tahap pelatihan
+scripts/eksperimen/  peralatan pengukuran; lihat README di folder itu
+docs/                dokumen lokal, diabaikan git kecuali PIPELINE_ML_DAN_FUSION.md
+outputs/             artefak hasil, sebagian diabaikan git karena besar
+Dataset/             data mentah dan anotasinya, tidak seluruhnya masuk git
+processed/           petak hasil preprocessing, diabaikan git
+recommender/         bahan katalog dan pemetaan bahan aktif
+app/                 aplikasi Flutter, repo terpisah, diabaikan git di sini
+arsip/               arsip lokal kode dan model yang tidak dipakai, diabaikan git
+```
+
 ## Sumber data aktif
 
 | Modul | Sumber |
@@ -110,6 +125,16 @@ Dari acne-new terdapat 18.331 patch dengan label `Acne`, `Scars`, `Birthmark`, d
 
 ## Model aplikasi dan evaluasi
 
-Default tipe kulit adalah ResNet50 dan default kondisi adalah `condition_resnet50_v31.tflite`. Konfigurasi deployment ada di `assets/ml/ml_config.json` pada repo Flutter. Ensemble bukan default. `src/export_tflite.py --condition-only` mengekspor **v3**, bukan v3.1, dan tidak boleh digunakan untuk menyiapkan ulang model v3.1 pada aplikasi demo.
+Default tipe kulit adalah ResNet50 dan default kondisi adalah
+`condition_resnet50_repaired.tflite` (49,4 MB, 319 tensor, sha256 awalan
+`6377043c`). Konfigurasi deployment ada di `assets/ml/ml_config.json` pada repo
+Flutter. Ensemble bukan default. Dua entri lain di bawah `condition.models`,
+`ResNet50` dan `MobileNetV2`, berkas modelnya sudah dipindah ke arsip sehingga
+hanya berfungsi sebagai catatan; memilihnya akan gagal dengan pesan yang jelas.
 
-Metrik tipe kulit dihitung per foto, kondisi per patch, dan rekomendasi per produk/profil. Metrik fusion dengan jawaban yang disimulasikan dari label referensi bukan akurasi aplikasi pada pengguna nyata. Bukti dan gap pengumpulan dirangkum di [audit minimum requirement](docs/audit_minimum_requirement.md).
+Menjalankan ulang seluruh alur dari data mentah sampai model terpasang
+dijelaskan di [docs/PIPELINE_ML_DAN_FUSION.md](docs/PIPELINE_ML_DAN_FUSION.md).
+
+Metrik tipe kulit dihitung per foto, kondisi per patch, dan rekomendasi per
+produk/profil. Metrik fusion dengan jawaban yang disimulasikan dari label
+referensi bukan akurasi aplikasi pada pengguna nyata.

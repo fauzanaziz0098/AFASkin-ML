@@ -18,7 +18,7 @@ import json
 import shutil
 from pathlib import Path
 
-ROOT = Path('D:/Document Kuliah/Kuliah/Semester5/PM (Pembelajaran Mesin) - ML/PJBL')
+ROOT = Path(__file__).resolve().parents[2]   # akar repo, tidak bergantung lokasi mesin
 IMG = ROOT / 'Dataset/acnenew_acne-new_v36/train/images'
 LAB = ROOT / 'Dataset/acnenew_acne-new_v36/train/labels'
 OUT = ROOT / 'logs/eksperimen/uji_skenario'

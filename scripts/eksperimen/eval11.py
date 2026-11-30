@@ -11,7 +11,7 @@ import pandas as pd
 import yaml
 from PIL import Image
 
-ROOT = Path('D:/Document Kuliah/Kuliah/Semester5/PM (Pembelajaran Mesin) - ML/PJBL')
+ROOT = Path(__file__).resolve().parents[2]   # akar repo, tidak bergantung lokasi mesin
 AUD = ROOT / 'outputs/condition_v31/hardneg/label_audit'
 OUT = AUD / 'probe11'
 DS = ROOT / 'Dataset/acnenew_acne-new_v36'

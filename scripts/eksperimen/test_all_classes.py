@@ -19,7 +19,7 @@ import yaml
 from keras import layers
 from PIL import Image
 
-ROOT = Path('D:/Document Kuliah/Kuliah/Semester5/PM (Pembelajaran Mesin) - ML/PJBL')
+ROOT = Path(__file__).resolve().parents[2]   # akar repo, tidak bergantung lokasi mesin
 DS = ROOT / 'Dataset/acne9_acne-detection-nv9i6_v1'
 CLS = ["Acne", "Birthmark", "Blackhead", "Cysts", "Milium", "Papular",
        "Purulent", "Scars", "Whitehead", "Clear"]

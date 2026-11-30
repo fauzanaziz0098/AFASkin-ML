@@ -20,7 +20,7 @@ from PIL import Image
 from sklearn.metrics import f1_score, roc_auc_score
 from sklearn.utils.class_weight import compute_class_weight
 
-ROOT = Path('D:/Document Kuliah/Kuliah/Semester5/PM (Pembelajaran Mesin) - ML/PJBL')
+ROOT = Path(__file__).resolve().parents[2]   # akar repo, tidak bergantung lokasi mesin
 HN = ROOT / 'outputs/condition_v31/hardneg'
 AUD = HN / 'label_audit'
 OUT = AUD / 'probe11'

@@ -28,7 +28,7 @@ import json
 import math
 from pathlib import Path
 
-ROOT = Path('D:/Document Kuliah/Kuliah/Semester5/PM (Pembelajaran Mesin) - ML/PJBL')
+ROOT = Path(__file__).resolve().parents[2]   # akar repo, tidak bergantung lokasi mesin
 KELUAR = ROOT / 'outputs/condition_v31/hardneg/retrain_appgeom'
 
 UKURAN_MM = {
